@@ -48,3 +48,13 @@ If chosen mode is getting data directly from markets, user also can choose how m
 # How it works
 
 
+# 4. Building application from source code
+
+To build applicaion from source code you'll need a JDK and Android SDK installed.
+In terminal change directory to the application's directory and execute the following command:
+- gradlew assembleDebug (Windows)
+- ./gradlew assembleDebug (Mac or Linux)
+
+The apk file can be found in <application directory>/app/build/outputs/apk/debug
+
+Or you can use the prepared apk file from this repository.
