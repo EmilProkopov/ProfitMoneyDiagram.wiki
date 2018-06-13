@@ -166,9 +166,9 @@ Package contains single interface MarketApi with methods for making requests to 
 
 Example:
 
-`@GET("/")
+`@GET("/")`
 
-Call<List<LabResponse>> getLoggerResponse(@Query("pair") String pair);`
+`Call<List<LabResponse>> getLoggerResponse(@Query("pair") String pair);`
 
 (`LabResponce` is an object parsed from JSON obtained from Logger)
 
@@ -187,108 +187,108 @@ Two private methods of this class are overrided:
 **LoggerAsyncTask** - gets data from logger and displays it.
 
 #### doInBackground
-First, a Retrofit object is created
-`        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("https://logger-mongo.azurewebsites.net") //Base url part.
-                .addConverterFactory(GsonConverterFactory.create())
-                //Converter for converting JSON's to objects.
-                .build();
+`First, a Retrofit object is created`
+        `Retrofit retrofit = new Retrofit.Builder()`
+                `.baseUrl("https://logger-mongo.azurewebsites.net") //Base url part.`
+                `.addConverterFactory(GsonConverterFactory.create())`
+                `//Converter for converting JSON's to objects.`
+                `.build();`
 
-        MarketApi api = retrofit.create(MarketApi.class);
+        `MarketApi api = retrofit.create(MarketApi.class);`
 
-        Call<List<LabResponse>> responseCall = null;
-        Response<List<LabResponse>> res;
-        LabResponse labResponse = null;`
+        `Call<List<LabResponse>> responseCall = null;`
+        `Response<List<LabResponse>> res;`
+        `LabResponse labResponse = null;`
 
 And then goes the main loop
-`        while (!isCancelled()) {
+`        while (!isCancelled()) {`
 
-            //Check if settings were changed.
-            updateUpdateRateSeconds();
-            updateCurrencyPair();
+            `//Check if settings were changed.`
+            `updateUpdateRateSeconds();`
+            `updateCurrencyPair();`
 
-            //Try to get data from Internet.
-            try {
-                labResponse = null; //Delete previous response.
+            `//Try to get data from Internet.`
+            `try {`
+                `labResponse = null; //Delete previous response.`
 
-                if (currencyPair.equals("BTC/USD")) {
-                    responseCall = api.getLoggerResponse("btc_usd");
-                } else if (currencyPair.equals("ETH/USD")) {
-                    responseCall = api.getLoggerResponse("eth_usd");
-                }
-                res = responseCall.execute();
-                labResponse = res.body().get(0);
-            } catch (IOException e) {
-                Log.e(LOGTAG, e.toString());
-            }
+                `if (currencyPair.equals("BTC/USD")) {`
+                    `responseCall = api.getLoggerResponse("btc_usd");`
+                `} else if (currencyPair.equals("ETH/USD")) {`
+                    `responseCall = api.getLoggerResponse("eth_usd");`
+                `}`
+                `res = responseCall.execute();`
+                `labResponse = res.body().get(0);`
+            `} catch (IOException e) {`
+                `Log.e(LOGTAG, e.toString());`
+            `}`
 
-            //Display data.
-            publishProgress(labResponse);
+            `//Display data.`
+            `publishProgress(labResponse);`
 
-            //Stop executing if user has changed settings and data should be updated
-            // without using logger.
-            if (sp.getBoolean("extract_data_directly", false)) {
-                Log.d(LOGTAG, "CANCELLED");
-                cancel(true);
-                activityReference.get().startSoloAsyncTask();
-            }
+            `//Stop executing if user has changed settings and data should be updated`
+            `// without using logger.`
+            `if (sp.getBoolean("extract_data_directly", false)) {`
+                `Log.d(LOGTAG, "CANCELLED");`
+                `cancel(true);`
+                `activityReference.get().startSoloAsyncTask();`
+            `}`
 
-            //Wait before next data updating.
-            try {
-                TimeUnit.SECONDS.sleep(updateRateSeconds);
-            } catch (InterruptedException e) {
-                Log.d(LOGTAG, e.getMessage());
-            }
-        }`
+            `//Wait before next data updating.`
+            `try {`
+                `TimeUnit.SECONDS.sleep(updateRateSeconds);`
+            `} catch (InterruptedException e) {`
+                `Log.d(LOGTAG, e.getMessage());`
+            `}`
+        `}`
 
 #### onProgressUpdate (LabResponse... params)
 
 First the diagram is drawn using [MPAndroidChart library.](https://github.com/PhilJay/MPAndroidChart)
-`       LabResponse response = params[0];
-        LineChart chart = (LineChart) activityReference.get().findViewById(R.id.diagram);
-        //List of points of the chart.
-        List<Entry> chartEntries = new ArrayList<>();
-        //Put all points in the list.
-        for (int i = 0; i < response.getAmountPoints().size(); ++i) {
-            chartEntries.add(new Entry(response.getAmountPoints().get(i).floatValue()
-                    , response.getProfitPoints().get(i).floatValue()));
-        }
-        //Make a DataSet with ordinary points.
-        LineDataSet ds = new LineDataSet(chartEntries, "Profit/Money Diagram");
-        ds.setColor(R.color.colorPrimaryDark);
-        ds.setCircleColors(activityReference.get()
-                .getResources().getColor(R.color.diagramCircleOrdinary));
+`        LabResponse response = params[0];`
+        `LineChart chart = (LineChart) activityReference.get().findViewById(R.id.diagram);`
+        `//List of points of the chart.`
+        `List<Entry> chartEntries = new ArrayList<>();`
+        `//Put all points in the list.`
+        `for (int i = 0; i < response.getAmountPoints().size(); ++i) {`
+            `chartEntries.add(new Entry(response.getAmountPoints().get(i).floatValue()`
+                    `, response.getProfitPoints().get(i).floatValue()));`
+        `}`
+        `//Make a DataSet with ordinary points.`
+        `LineDataSet ds = new LineDataSet(chartEntries, "Profit/Money Diagram");`
+        `ds.setColor(R.color.colorPrimaryDark);`
+        `ds.setCircleColors(activityReference.get()`
+                `.getResources().getColor(R.color.diagramCircleOrdinary));`
 
-        //Make DataSet with optimal point.
-        Float optimalAmount = response.getOptimalPoint().getAmount().floatValue();
-        Float optimalProfit = response.getOptimalPoint().getProfit().floatValue();
+        `//Make DataSet with optimal point.`
+        `Float optimalAmount = response.getOptimalPoint().getAmount().floatValue();`
+        `Float optimalProfit = response.getOptimalPoint().getProfit().floatValue();`
 
-        List<Entry> optimalChartEntries = new ArrayList<>();
-        optimalChartEntries.add(new Entry(optimalAmount,optimalProfit));
-        LineDataSet ds2 = new LineDataSet(optimalChartEntries, "");
+        `List<Entry> optimalChartEntries = new ArrayList<>();`
+        `optimalChartEntries.add(new Entry(optimalAmount,optimalProfit));`
+        `LineDataSet ds2 = new LineDataSet(optimalChartEntries, "");`
 
-        ds2.setColor(R.color.colorPrimaryDark);
-        ds2.setCircleColors(activityReference.get()
-                .getResources().getColor(R.color.diagramCircleOptimal));
+        `ds2.setColor(R.color.colorPrimaryDark);`
+        `ds2.setCircleColors(activityReference.get()`
+                `.getResources().getColor(R.color.diagramCircleOptimal));`
 
-        LineDataSet[] lineDataSets = new LineDataSet[2];
-        lineDataSets[0] = ds;
-        lineDataSets[1] = ds2;
-        LineData ld = new LineData(lineDataSets);
+        `LineDataSet[] lineDataSets = new LineDataSet[2];`
+        `lineDataSets[0] = ds;`
+        `lineDataSets[1] = ds2;`
+        `LineData ld = new LineData(lineDataSets);`
 
-        chart.setData(ld);
-        chart.getDescription().setText("Horizontal: amount; Vertical: profit");
-        chart.getLegend().setEnabled(false);
-        chart.invalidate();`
+        `chart.setData(ld);`
+        `chart.getDescription().setText("Horizontal: amount; Vertical: profit");`
+        `chart.getLegend().setEnabled(false);`
+        `chart.invalidate();`
 
 Text fields are updated and list of deals is created again
-`       DealListData dldata = new DealListData(response.getOrders());
-        RecyclerView list = activityReference.get().findViewById(R.id.iknowdaway);
-        LinearLayoutManager llm = new LinearLayoutManager(activityReference.get());
+`        DealListData dldata = new DealListData(response.getOrders());`
+        `RecyclerView list = activityReference.get().findViewById(R.id.iknowdaway);`
+        `LinearLayoutManager llm = new LinearLayoutManager(activityReference.get());`
 
-        llm.setOrientation(LinearLayoutManager.VERTICAL);
-        list.setLayoutManager(llm);
-        list.setAdapter(new DealListAdapter(dldata));`
+        `llm.setOrientation(LinearLayoutManager.VERTICAL);`
+        `list.setLayoutManager(llm);`
+        `list.setAdapter(new DealListAdapter(dldata));`
 
 
 
@@ -298,131 +298,167 @@ Text fields are updated and list of deals is created again
 First, order books from all markets are compiled into one and sorted (Bids sorted in descending order by price, asks - in ascending). Then we iterate through arrays of bids and asks and while it's possible to make an arbitrage deal we "make" it, store corrent profit and amount and add the deal to the list. When the optimal point is reached, we save information about it.
 
 Body of the main loop:
-`           //Check if settings were changed.
-            updateUpdateRateSeconds();
-            updateCurrencyPair();
+`            //Check if settings were changed.`
+            `updateUpdateRateSeconds();`
+            `updateCurrencyPair();`
 
-            //Get order books directly from markets.
-            //Get at most <limit> top asks and bids from each market.
-            int limit = Integer.parseInt(sp.getString("depth_limit", "50"));
-            //Currency pair to trade.
-            String currencyPair = sp.getString("currency_pares", "BTC/USD");
-            //Get orderBook with top orders from all markets.
-            CompiledOrderBook orderBook = getter.getCompiledOrderBook(limit,
-                                                                        activityReference,
-                                                                        currencyPair);
+            `//Get order books directly from markets.`
+            `//Get at most <limit> top asks and bids from each market.`
+            `int limit = Integer.parseInt(sp.getString("depth_limit", "50"));`
+            `//Currency pair to trade.`
+            `String currencyPair = sp.getString("currency_pares", "BTC/USD");`
+            `//Get orderBook with top orders from all markets.`
+            `CompiledOrderBook orderBook = getter.getCompiledOrderBook(limit,`
+                                                                        `activityReference,`
+                                                                        `currencyPair);`
 
-            Double profit = 0.0; //Profit that we can get.
-            Double amount = 0.0; //Amount of money necessary to do it.
-            //Points of the plot.
-            ArrayList<Double> profitPoints = new ArrayList<>();
-            ArrayList<Double> amountPoints = new ArrayList<>();
-            //List of deals to make.
-            ArrayList<Deal> deals = new ArrayList<>(); //List of deals that should be made.
-            final Double alpha = 0.1;
-            Double optimalAmount = 0.0;
-            Double optimalProfit = 0.0;
-            Integer num = -1;   //Number of deals to make.
-            Double curK = -1.0; //Current K.
+            `Double profit = 0.0; //Profit that we can get.`
+            `Double amount = 0.0; //Amount of money necessary to do it.`
+            `//Points of the plot.`
+            `ArrayList<Double> profitPoints = new ArrayList<>();`
+            `ArrayList<Double> amountPoints = new ArrayList<>();`
+            `//List of deals to make.`
+            `ArrayList<Deal> deals = new ArrayList<>(); //List of deals that should be made.`
+            `final Double alpha = 0.1;`
+            `Double optimalAmount = 0.0;`
+            `Double optimalProfit = 0.0;`
+            `Integer num = -1;   //Number of deals to make.`
+            `Double curK = -1.0; //Current K.`
 
-            Double prevAmount = 0.0;
-            Double prevProfit = 0.0;
-            Double firstK = -1.0; //First value of K.
-            //iterators.
-            int bx = 0, ax = 0;
+            `Double prevAmount = 0.0;`
+            `Double prevProfit = 0.0;`
+            `Double firstK = -1.0; //First value of K.`
+            `//iterators.`
+            `int bx = 0, ax = 0;`
 
-            OutputDataSet outputDataSet = new OutputDataSet();
+            `OutputDataSet outputDataSet = new OutputDataSet();`
 
-            while ((ax < orderBook.getAsks().size())
-                    && (bx < orderBook.getBids().size())
-                    //While we can make profit from the deal.
-                    && (orderBook.getBids().get(bx).getPrice() > orderBook.getAsks().get(ax).getPrice())) {
+            `while ((ax < orderBook.getAsks().size())`
+                    `&& (bx < orderBook.getBids().size())`
+                    `//While we can make profit from the deal.`
+                    `&& (orderBook.getBids().get(bx).getPrice() > orderBook.getAsks().get(ax).getPrice())) {`
 
-                num += 1;
+                `num += 1;`
 
-                Double bidAmount = orderBook.getBids().get(bx).getAmount(); //Amount of top bid.
-                Double askAmount = orderBook.getAsks().get(ax).getAmount(); //Amount of top ask.
-                if (bidAmount.equals(0.0)) {
-                    bx += 1;
-                    continue;
-                }
-                if (askAmount.equals(0.0)) {
-                    ax += 1;
-                    continue;
-                }
-                //Amount of currency to buy (sell).
-                Double m = Math.min(bidAmount, askAmount);
+                `Double bidAmount = orderBook.getBids().get(bx).getAmount(); //Amount of top bid.`
+                `Double askAmount = orderBook.getAsks().get(ax).getAmount(); //Amount of top ask.`
+                `if (bidAmount.equals(0.0)) {`
+                    `bx += 1;`
+                    `continue;`
+                `}`
+                `if (askAmount.equals(0.0)) {`
+                    `ax += 1;`
+                    `continue;`
+                `}`
+                `//Amount of currency to buy (sell).`
+                `Double m = Math.min(bidAmount, askAmount);`
 
-                Double currentProfit = (orderBook.getBids().get(bx).getPrice()
-                        - orderBook.getAsks().get(ax).getPrice()) * m;
+                `Double currentProfit = (orderBook.getBids().get(bx).getPrice()`
+                        `- orderBook.getAsks().get(ax).getPrice()) * m;`
 
-                profit += currentProfit;
-                amount += orderBook.getAsks().get(ax).getPrice() * m;
+                `profit += currentProfit;`
+                `amount += orderBook.getAsks().get(ax).getPrice() * m;`
 
-                profitPoints.add(profit);
-                amountPoints.add(amount);
+                `profitPoints.add(profit);`
+                `amountPoints.add(amount);`
 
-                deals.add(new Deal("Buy", orderBook.getAsks().get(ax).getMarketName()
-                        , m, orderBook.getAsks().get(ax).getPrice()));
-                deals.add(new Deal("Sell", orderBook.getBids().get(bx).getMarketName()
-                        , m, orderBook.getBids().get(bx).getPrice()));
+                `deals.add(new Deal("Buy", orderBook.getAsks().get(ax).getMarketName()`
+                        `, m, orderBook.getAsks().get(ax).getPrice()));`
+                `deals.add(new Deal("Sell", orderBook.getBids().get(bx).getMarketName()`
+                        `, m, orderBook.getBids().get(bx).getPrice()));`
 
-                //Take into account that we have made a deal and top bid and ask are changed.
-                Double oldBidAmount = orderBook.getBids().get(bx).getAmount();
-                Double oldAskAmount = orderBook.getAsks().get(ax).getAmount();
-                orderBook.getBids().get(bx).setAmount(oldBidAmount - m);
-                orderBook.getAsks().get(ax).setAmount(oldAskAmount - m);
+                `//Take into account that we have made a deal and top bid and ask are changed.`
+                `Double oldBidAmount = orderBook.getBids().get(bx).getAmount();`
+                `Double oldAskAmount = orderBook.getAsks().get(ax).getAmount();`
+                `orderBook.getBids().get(bx).setAmount(oldBidAmount - m);`
+                `orderBook.getAsks().get(ax).setAmount(oldAskAmount - m);`
 
-                //Check if we have achieved the optimal point.
-                if (num.equals(2)) {
-                    firstK = (profit - prevProfit) / (amount - prevAmount);
-                }
-                else if (num > 1) {
-                    curK = (profit - prevProfit) / (amount - prevAmount);
-                    if (curK / firstK >= alpha) {
-                        optimalAmount = amount;
-                        optimalProfit = profit;
-                    }
-                }
-                prevAmount = amount;
-                prevProfit = profit;
-            }
+                `//Check if we have achieved the optimal point.`
+                `if (num.equals(2)) {`
+                    `firstK = (profit - prevProfit) / (amount - prevAmount);`
+                `}`
+                `else if (num > 1) {`
+                    `curK = (profit - prevProfit) / (amount - prevAmount);`
+                    `if (curK / firstK >= alpha) {`
+                        `optimalAmount = amount;`
+                        `optimalProfit = profit;`
+                    `}`
+                `}`
+                `prevAmount = amount;`
+                `prevProfit = profit;`
+            `}`
 
-            //Put data into the resulting data set.
-            outputDataSet.setProfit(profit);
-            outputDataSet.setAmount(amount);
-            outputDataSet.setOptimalAmount(optimalAmount);
-            outputDataSet.setOptimalProfit(optimalProfit);
-            outputDataSet.setAmountPoints(amountPoints);
-            outputDataSet.setProfitPoints(profitPoints);
-            outputDataSet.setDeals(deals);
+            `//Put data into the resulting data set.`
+            `outputDataSet.setProfit(profit);`
+            `outputDataSet.setAmount(amount);`
+            `outputDataSet.setOptimalAmount(optimalAmount);`
+            `outputDataSet.setOptimalProfit(optimalProfit);`
+            `outputDataSet.setAmountPoints(amountPoints);`
+            `outputDataSet.setProfitPoints(profitPoints);`
+            `outputDataSet.setDeals(deals);`
 
-            //Unite buy and sell deals made on same market into one deal.
-            outputDataSet.uniteDealsMadeOnSameMarkets();
+            `//Unite buy and sell deals made on same market into one deal.`
+            `outputDataSet.uniteDealsMadeOnSameMarkets();`
 
-            //Display data.
-            publishProgress(outputDataSet);
+            `//Display data.`
+            `publishProgress(outputDataSet);`
 
-            //Stop executing if user has changed settings and data should be updated using logger.
-            if (!sp.getBoolean("extract_data_directly", true)) {
-                Log.d(LOGTAG, "SOLO_CANCELLED");
-                cancel(true);
-                activityReference.get().startLoggerAsyncTask();
-            }
+            `//Stop executing if user has changed settings and data should be updated using logger.`
+            `if (!sp.getBoolean("extract_data_directly", true)) {`
+                `Log.d(LOGTAG, "SOLO_CANCELLED");`
+                `cancel(true);`
+                `activityReference.get().startLoggerAsyncTask();`
+            `}`
 
-            //Wait before next data updating.
-            try {
-                TimeUnit.SECONDS.sleep(updateRateSeconds);
-            } catch (InterruptedException e) {
-                Log.d(LOGTAG, e.getMessage());
-            }`
+            `//Wait before next data updating.`
+            `try {`
+                `TimeUnit.SECONDS.sleep(updateRateSeconds);`
+            `} catch (InterruptedException e) {`
+                `Log.d(LOGTAG, e.getMessage());`
+            `}`
 
 
 ### model package
 Contains classes mostly used to store data or work with it while SoloAsyncTask is executing.
 
+#### PriceAmountPair
+Class that represents a single order. Used in CompiledOrderBook. Has three fields:
+Double price
+Double amount
+String marketName - name of market this order was teken from
 
+#### Deal
+Class that represents a single deal. Has four fields:
+Double price
+Double amount
+String marketName - name of market this order was teken from
+Strting type - "Buy" or "Sell"
 
+#### CompiledOrderBook
+Created by OrderBookGetter and used in doInVackground of SoloAsyncTask. Contains two ArrayLists: bids and asks from all markets. Has methods:
+- `addAll` - add all otders from other CompiledOrderBook
+- `sort` - sort bids in descending order and asks in ascending
+
+#### DealListData
+Contains data for DealListAdapter. Contains four lists with information about deals:
+- List<Double> prices
+- List<Double> amounts
+- List<String> names
+- List<String> types
+
+#### OutputDataSet
+Contains all data collected and generaited in doInBackground of SoloAsyncTask and is given as an argument to onProgressUpdate.
+Has next fields:
+private List<Double> amountPoints;
+- List<Double> profitPoints;
+- List<Deal> deals;
+- Double profit;
+- Double amount;
+- Double optimalAmount;
+- Double optimalProfit;
+
+#### OrderBookGetter
+Gets order books from all markets and compiles them into one CompiledOrderBook.
 
 
 # 4. Building application from source code
