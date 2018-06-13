@@ -240,7 +240,7 @@ And then goes the main loop
             }
         }`
 
-### onProgressUpdate (LabResponse... params)
+#### onProgressUpdate (LabResponse... params)
 
 First the diagram is drawn using [MPAndroidChart library.](https://github.com/PhilJay/MPAndroidChart)
 `       LabResponse response = params[0];
@@ -288,6 +288,141 @@ Text fields are updated and list of deals is created again
         llm.setOrientation(LinearLayoutManager.VERTICAL);
         list.setLayoutManager(llm);
         list.setAdapter(new DealListAdapter(dldata));`
+
+
+
+**SoloAsyncTask** - gets data directly from markets and computes amount-profit points and list of deals on user's device.
+`onProgressUpdate` is quite similar with LoggerAsyncTask, but doInBackground is much more comlex:
+
+First, order books from all markets are compiled into one and sorted (Bids sorted in descending order by price, asks - in ascending). Then we iterate through arrays of bids and asks and while it's possible to make an arbitrage deal we "make" it, store corrent profit and amount and add the deal to the list. When the optimal point is reached, we save information about it.
+
+Body of the main loop:
+`           //Check if settings were changed.
+            updateUpdateRateSeconds();
+            updateCurrencyPair();
+
+            //Get order books directly from markets.
+            //Get at most <limit> top asks and bids from each market.
+            int limit = Integer.parseInt(sp.getString("depth_limit", "50"));
+            //Currency pair to trade.
+            String currencyPair = sp.getString("currency_pares", "BTC/USD");
+            //Get orderBook with top orders from all markets.
+            CompiledOrderBook orderBook = getter.getCompiledOrderBook(limit,
+                                                                        activityReference,
+                                                                        currencyPair);
+
+            Double profit = 0.0; //Profit that we can get.
+            Double amount = 0.0; //Amount of money necessary to do it.
+            //Points of the plot.
+            ArrayList<Double> profitPoints = new ArrayList<>();
+            ArrayList<Double> amountPoints = new ArrayList<>();
+            //List of deals to make.
+            ArrayList<Deal> deals = new ArrayList<>(); //List of deals that should be made.
+            final Double alpha = 0.1;
+            Double optimalAmount = 0.0;
+            Double optimalProfit = 0.0;
+            Integer num = -1;   //Number of deals to make.
+            Double curK = -1.0; //Current K.
+
+            Double prevAmount = 0.0;
+            Double prevProfit = 0.0;
+            Double firstK = -1.0; //First value of K.
+            //iterators.
+            int bx = 0, ax = 0;
+
+            OutputDataSet outputDataSet = new OutputDataSet();
+
+            while ((ax < orderBook.getAsks().size())
+                    && (bx < orderBook.getBids().size())
+                    //While we can make profit from the deal.
+                    && (orderBook.getBids().get(bx).getPrice() > orderBook.getAsks().get(ax).getPrice())) {
+
+                num += 1;
+
+                Double bidAmount = orderBook.getBids().get(bx).getAmount(); //Amount of top bid.
+                Double askAmount = orderBook.getAsks().get(ax).getAmount(); //Amount of top ask.
+                if (bidAmount.equals(0.0)) {
+                    bx += 1;
+                    continue;
+                }
+                if (askAmount.equals(0.0)) {
+                    ax += 1;
+                    continue;
+                }
+                //Amount of currency to buy (sell).
+                Double m = Math.min(bidAmount, askAmount);
+
+                Double currentProfit = (orderBook.getBids().get(bx).getPrice()
+                        - orderBook.getAsks().get(ax).getPrice()) * m;
+
+                profit += currentProfit;
+                amount += orderBook.getAsks().get(ax).getPrice() * m;
+
+                profitPoints.add(profit);
+                amountPoints.add(amount);
+
+                deals.add(new Deal("Buy", orderBook.getAsks().get(ax).getMarketName()
+                        , m, orderBook.getAsks().get(ax).getPrice()));
+                deals.add(new Deal("Sell", orderBook.getBids().get(bx).getMarketName()
+                        , m, orderBook.getBids().get(bx).getPrice()));
+
+                //Take into account that we have made a deal and top bid and ask are changed.
+                Double oldBidAmount = orderBook.getBids().get(bx).getAmount();
+                Double oldAskAmount = orderBook.getAsks().get(ax).getAmount();
+                orderBook.getBids().get(bx).setAmount(oldBidAmount - m);
+                orderBook.getAsks().get(ax).setAmount(oldAskAmount - m);
+
+                //Check if we have achieved the optimal point.
+                if (num.equals(2)) {
+                    firstK = (profit - prevProfit) / (amount - prevAmount);
+                }
+                else if (num > 1) {
+                    curK = (profit - prevProfit) / (amount - prevAmount);
+                    if (curK / firstK >= alpha) {
+                        optimalAmount = amount;
+                        optimalProfit = profit;
+                    }
+                }
+                prevAmount = amount;
+                prevProfit = profit;
+            }
+
+            //Put data into the resulting data set.
+            outputDataSet.setProfit(profit);
+            outputDataSet.setAmount(amount);
+            outputDataSet.setOptimalAmount(optimalAmount);
+            outputDataSet.setOptimalProfit(optimalProfit);
+            outputDataSet.setAmountPoints(amountPoints);
+            outputDataSet.setProfitPoints(profitPoints);
+            outputDataSet.setDeals(deals);
+
+            //Unite buy and sell deals made on same market into one deal.
+            outputDataSet.uniteDealsMadeOnSameMarkets();
+
+            //Display data.
+            publishProgress(outputDataSet);
+
+            //Stop executing if user has changed settings and data should be updated using logger.
+            if (!sp.getBoolean("extract_data_directly", true)) {
+                Log.d(LOGTAG, "SOLO_CANCELLED");
+                cancel(true);
+                activityReference.get().startLoggerAsyncTask();
+            }
+
+            //Wait before next data updating.
+            try {
+                TimeUnit.SECONDS.sleep(updateRateSeconds);
+            } catch (InterruptedException e) {
+                Log.d(LOGTAG, e.getMessage());
+            }`
+
+
+### model package
+Contains classes mostly used to store data or work with it while SoloAsyncTask is executing.
+
+
+
+
 
 # 4. Building application from source code
 
