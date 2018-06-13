@@ -98,7 +98,7 @@ The code is splitted into five packages.
 
 
 
-### ui package
+## ui package
 
 It contains three classes to work with UI:
 
@@ -148,13 +148,13 @@ public void onBindViewHolder(@NonNull DealViewHolder holder, int position) {
 
 
 
-### network package
+## network package
 
 Contains classes for objects that are received from logger and markets in JSON format.
 
 
 
-### api package
+## api package
 
 All requests to markets and logger are made using [Retrofit](http://square.github.io/retrofit/) - a type-safe HTTP client for Android and Java.
 
@@ -166,21 +166,128 @@ Package contains single interface MarketApi with methods for making requests to 
 Example:
 
 `@GET("/")
+
 Call<List<LabResponse>> getLoggerResponse(@Query("pair") String pair);`
 
 (`LabResponce` is an object parsed from JSON obtained from Logger)
 
 
 
-### asynctasks package
+## asynctasks package
 
 Contains two classes that extend AsyncTask.
 
+AsyncTask is designed to be a helper class around Thread and Handler. It enables proper and easy use of the UI thread. This class allows you to perform background operations and publish results on the UI thread without having to manipulate threads and/or handlers.
 
+Two private methods of this class are overrided:
+- doInBackground - used to perform operations in worker thread
+- onProgressUpdate - used to update UI (show optimal profit, draw diagram, etc.)
 
+**LoggerAsyncTask** - gets data from logger and displays it.
 
+#### doInBackground
+First, a Retrofit object is created
+`        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl("https://logger-mongo.azurewebsites.net") //Base url part.
+                .addConverterFactory(GsonConverterFactory.create())
+                //Converter for converting JSON's to objects.
+                .build();
 
+        MarketApi api = retrofit.create(MarketApi.class);
 
+        Call<List<LabResponse>> responseCall = null;
+        Response<List<LabResponse>> res;
+        LabResponse labResponse = null;`
+
+And then goes the main loop
+`        while (!isCancelled()) {
+
+            //Check if settings were changed.
+            updateUpdateRateSeconds();
+            updateCurrencyPair();
+
+            //Try to get data from Internet.
+            try {
+                labResponse = null; //Delete previous response.
+
+                if (currencyPair.equals("BTC/USD")) {
+                    responseCall = api.getLoggerResponse("btc_usd");
+                } else if (currencyPair.equals("ETH/USD")) {
+                    responseCall = api.getLoggerResponse("eth_usd");
+                }
+                res = responseCall.execute();
+                labResponse = res.body().get(0);
+            } catch (IOException e) {
+                Log.e(LOGTAG, e.toString());
+            }
+
+            //Display data.
+            publishProgress(labResponse);
+
+            //Stop executing if user has changed settings and data should be updated
+            // without using logger.
+            if (sp.getBoolean("extract_data_directly", false)) {
+                Log.d(LOGTAG, "CANCELLED");
+                cancel(true);
+                activityReference.get().startSoloAsyncTask();
+            }
+
+            //Wait before next data updating.
+            try {
+                TimeUnit.SECONDS.sleep(updateRateSeconds);
+            } catch (InterruptedException e) {
+                Log.d(LOGTAG, e.getMessage());
+            }
+        }`
+
+### onProgressUpdate (LabResponse... params)
+
+First the diagram is drawn using [MPAndroidChart library.](https://github.com/PhilJay/MPAndroidChart)
+`       LabResponse response = params[0];
+        LineChart chart = (LineChart) activityReference.get().findViewById(R.id.diagram);
+        //List of points of the chart.
+        List<Entry> chartEntries = new ArrayList<>();
+        //Put all points in the list.
+        for (int i = 0; i < response.getAmountPoints().size(); ++i) {
+            chartEntries.add(new Entry(response.getAmountPoints().get(i).floatValue()
+                    , response.getProfitPoints().get(i).floatValue()));
+        }
+        //Make a DataSet with ordinary points.
+        LineDataSet ds = new LineDataSet(chartEntries, "Profit/Money Diagram");
+        ds.setColor(R.color.colorPrimaryDark);
+        ds.setCircleColors(activityReference.get()
+                .getResources().getColor(R.color.diagramCircleOrdinary));
+
+        //Make DataSet with optimal point.
+        Float optimalAmount = response.getOptimalPoint().getAmount().floatValue();
+        Float optimalProfit = response.getOptimalPoint().getProfit().floatValue();
+
+        List<Entry> optimalChartEntries = new ArrayList<>();
+        optimalChartEntries.add(new Entry(optimalAmount,optimalProfit));
+        LineDataSet ds2 = new LineDataSet(optimalChartEntries, "");
+
+        ds2.setColor(R.color.colorPrimaryDark);
+        ds2.setCircleColors(activityReference.get()
+                .getResources().getColor(R.color.diagramCircleOptimal));
+
+        LineDataSet[] lineDataSets = new LineDataSet[2];
+        lineDataSets[0] = ds;
+        lineDataSets[1] = ds2;
+        LineData ld = new LineData(lineDataSets);
+
+        chart.setData(ld);
+        chart.getDescription().setText("Horizontal: amount; Vertical: profit");
+        chart.getLegend().setEnabled(false);
+        chart.invalidate();`
+
+Text fields are updated and list of deals is created again
+`       DealListData dldata = new DealListData(response.getOrders());
+        RecyclerView list = activityReference.get().findViewById(R.id.iknowdaway);
+        LinearLayoutManager llm = new LinearLayoutManager(activityReference.get());
+
+        llm.setOrientation(LinearLayoutManager.VERTICAL);
+        list.setLayoutManager(llm);
+        list.setAdapter(new DealListAdapter(dldata));`
 
 # 4. Building application from source code
 
