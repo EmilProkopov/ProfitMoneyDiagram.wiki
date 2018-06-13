@@ -112,7 +112,8 @@ It contains three classes to work with UI:
 
 **DealListAdapter** - an adapter for the list of deals. It's constructor gets `DealListData` object, and then the adapter fills list with data from that object:
 
-`public static class DealViewHolder extends RecyclerView.ViewHolder {
+`
+public static class DealViewHolder extends RecyclerView.ViewHolder {
 
         public TextView dealTextView;
 
