@@ -1,6 +1,6 @@
-#1. The task
+# 1. The task
 
-In economics and finance, *arbitrage* is the practice of taking advantage of a price difference between two or more markets: striking a combination of matching deals that capitalize upon the imbalance, the profit being the difference between the market prices.
+In economics and finance, _arbitrage_ is the practice of taking advantage of a price difference between two or more markets: striking a combination of matching deals that capitalize upon the imbalance, the profit being the difference between the market prices.
 
 The task is to create a mobile application that:
 1. Applies for data to external API
@@ -12,13 +12,13 @@ The task is to create a mobile application that:
 The diagram should look like this:
 ![<Image>](https://raw.githubusercontent.com/LabMazurokCom/Blockchain/master/Arbitrage/Pictures/OnLine_Profit_Amount.png)
 
-#####About choosing *optimal* point
+### About choosing _optimal_ point
 
-Here *"amount"* means amount of money we use to make the necessary deals.
+Here _"amount"_ means amount of money we use to make the necessary deals.
 
- With the growth of amount, the percentage of income decreases as we conclude transactions at a higher ask price and lower bid-price. The volume of ask and bid orders changes with time, so it makes sense not to invest the maximum possible amount of money to obtain the maximum benefit at the current time, and choose some *"optimal"* value. This approach will reduce the risk and at the same time decrease of profit will be insignificant. In addition, it saves funds for possible transactions at a more favorable price in future. To implement this approach, we choose a "stop-point" when the slope (or angle) of the slope of the curve is k = 10 times smaller than at the beginning.
+ With the growth of amount, the percentage of income decreases as we conclude transactions at a higher ask price and lower bid-price. The volume of ask and bid orders changes with time, so it makes sense not to invest the maximum possible amount of money to obtain the maximum benefit at the current time, and choose some _"optimal"_ value. This approach will reduce the risk and at the same time decrease of profit will be insignificant. In addition, it saves funds for possible transactions at a more favorable price in future. To implement this approach, we choose a "stop-point" when the slope (or angle) of the slope of the curve is k = 10 times smaller than at the beginning.
 
-#2. How to use the application
+# 2. How to use the application
 
 Application starts getting data when it's started so user dousn't have to do anything. User can only chage settings.
 
