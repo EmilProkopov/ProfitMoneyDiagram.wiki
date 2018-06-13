@@ -112,40 +112,40 @@ It contains three classes to work with UI:
 
 **DealListAdapter** - an adapter for the list of deals. It's constructor gets `DealListData` object, and then the adapter fills list with data from that object:
 
-`
-public static class DealViewHolder extends RecyclerView.ViewHolder {
 
-        public TextView dealTextView;
+`public static class DealViewHolder extends RecyclerView.ViewHolder {`
 
-        public DealViewHolder(View itemView) {
+        `public TextView dealTextView;`
 
-            super(itemView);
+        `public DealViewHolder(View itemView) {`
 
-            dealTextView = (TextView) itemView;
+            `super(itemView);`
 
-        }
+            `dealTextView = (TextView) itemView;`
 
-}
+        `}`
+
+`}`
 
 
 
-public void onBindViewHolder(@NonNull DealViewHolder holder, int position) {
+`public void onBindViewHolder(@NonNull DealViewHolder holder, int position) {`
 
-        DecimalFormat df = new DecimalFormat("0",
+        `DecimalFormat df = new DecimalFormat("0",`
 
-                DecimalFormatSymbols.getInstance(Locale.ENGLISH));
+                `DecimalFormatSymbols.getInstance(Locale.ENGLISH));`
 
-        df.setMaximumFractionDigits(9);
+        `df.setMaximumFractionDigits(9);`
 
-        String text = data.getTypes().get(position)+" "+df.format(data.getAmounts().get(position))
+        `String text = data.getTypes().get(position)+" "+df.format(data.getAmounts().get(position))`
 
-                +" at "+data.getNames().get(position)
+                `+" at "+data.getNames().get(position)`
 
-                +"\nfor price of "+df.format(data.getPrices().get(position));
+                `+"\nfor price of "+df.format(data.getPrices().get(position));`
 
-        holder.dealTextView.setText(text);
+        `holder.dealTextView.setText(text);`
 
-}`
+`}`
 
 
 
