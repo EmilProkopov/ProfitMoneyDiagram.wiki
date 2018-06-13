@@ -114,11 +114,7 @@ It contains three classes to work with UI:
 
 `public static class DealViewHolder extends RecyclerView.ViewHolder {
 
-
-
         public TextView dealTextView;
-
-
 
         public DealViewHolder(View itemView) {
 
@@ -134,23 +130,17 @@ It contains three classes to work with UI:
 
 public void onBindViewHolder(@NonNull DealViewHolder holder, int position) {
 
-
-
         DecimalFormat df = new DecimalFormat("0",
 
                 DecimalFormatSymbols.getInstance(Locale.ENGLISH));
 
         df.setMaximumFractionDigits(9);
 
-
-
         String text = data.getTypes().get(position)+" "+df.format(data.getAmounts().get(position))
 
                 +" at "+data.getNames().get(position)
 
                 +"\nfor price of "+df.format(data.getPrices().get(position));
-
-
 
         holder.dealTextView.setText(text);
 
@@ -176,8 +166,7 @@ Package contains single interface MarketApi with methods for making requests to 
 Example:
 
 `@GET("/")
-
-    Call> getLoggerResponse(@Query("pair") String pair);`
+Call<List<LabResponse>> getLoggerResponse(@Query("pair") String pair);`
 
 (`LabResponce` is an object parsed from JSON obtained from Logger)
 
