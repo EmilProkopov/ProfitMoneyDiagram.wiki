@@ -113,6 +113,7 @@ It contains three classes to work with UI:
 **DealListAdapter** - an adapter for the list of deals. It's constructor gets `DealListData` object, and then the adapter fills list with data from that object:
 
 
+
 `public static class DealViewHolder extends RecyclerView.ViewHolder {`
 
         `public TextView dealTextView;`
@@ -126,8 +127,6 @@ It contains three classes to work with UI:
         `}`
 
 `}`
-
-
 
 `public void onBindViewHolder(@NonNull DealViewHolder holder, int position) {`
 
@@ -144,7 +143,6 @@ It contains three classes to work with UI:
                 `+"\nfor price of "+df.format(data.getPrices().get(position));`
 
         `holder.dealTextView.setText(text);`
-
 `}`
 
 
@@ -165,6 +163,7 @@ Package contains single interface MarketApi with methods for making requests to 
 
 
 Example:
+
 
 `@GET("/")`
 
@@ -187,6 +186,8 @@ Two private methods of this class are overrided:
 **LoggerAsyncTask** - gets data from logger and displays it.
 
 #### doInBackground
+
+
 `First, a Retrofit object is created`
         `Retrofit retrofit = new Retrofit.Builder()`
                 `.baseUrl("https://logger-mongo.azurewebsites.net") //Base url part.`
@@ -201,6 +202,8 @@ Two private methods of this class are overrided:
         `LabResponse labResponse = null;`
 
 And then goes the main loop
+
+
 `        while (!isCancelled()) {`
 
             `//Check if settings were changed.`
@@ -244,6 +247,8 @@ And then goes the main loop
 #### onProgressUpdate (LabResponse... params)
 
 First the diagram is drawn using [MPAndroidChart library.](https://github.com/PhilJay/MPAndroidChart)
+
+
 `        LabResponse response = params[0];`
         `LineChart chart = (LineChart) activityReference.get().findViewById(R.id.diagram);`
         `//List of points of the chart.`
@@ -282,6 +287,8 @@ First the diagram is drawn using [MPAndroidChart library.](https://github.com/Ph
         `chart.invalidate();`
 
 Text fields are updated and list of deals is created again
+
+
 `        DealListData dldata = new DealListData(response.getOrders());`
         `RecyclerView list = activityReference.get().findViewById(R.id.iknowdaway);`
         `LinearLayoutManager llm = new LinearLayoutManager(activityReference.get());`
@@ -298,6 +305,8 @@ Text fields are updated and list of deals is created again
 First, order books from all markets are compiled into one and sorted (Bids sorted in descending order by price, asks - in ascending). Then we iterate through arrays of bids and asks and while it's possible to make an arbitrage deal we "make" it, store corrent profit and amount and add the deal to the list. When the optimal point is reached, we save information about it.
 
 Body of the main loop:
+
+
 `            //Check if settings were changed.`
             `updateUpdateRateSeconds();`
             `updateCurrencyPair();`
