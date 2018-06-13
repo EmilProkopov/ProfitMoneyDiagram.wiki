@@ -43,4 +43,4 @@ Interface of settings activity contains various settings:
 
 If chosen mode is getting data directly from markets, user also can choose how many top orders to take from each market and from which markets to take them.
 
-![<SCREENSHOTS>](https://drive.google.com/file/d/1i5yKRPdm7Ca2O9mhwZp8KmJ8VBdv4AI8/view?usp=sharing)
+![<SCREENSHOTS>](https://raw.githubusercontent.com/EmilProkopov/My-first-application/master/UI.png)
