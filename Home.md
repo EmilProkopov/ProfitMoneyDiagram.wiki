@@ -11,11 +11,7 @@ The task is to create a mobile application that:
 
 The diagram should look like this:
 
-![<Image>](https://raw.githubusercontent.com/EmilProkopov/ProfitMoneyDiagram/master/screenshots/explain.png)
-
-Screenshots
-
-![<Image>](https://raw.githubusercontent.com/EmilProkopov/ProfitMoneyDiagram/master/screenshots/screens.png)
+![<Image>](https://raw.githubusercontent.com/LabMazurokCom/Blockchain/master/Arbitrage/Pictures/OnLine_Profit_Amount.png)
 
 ### About choosing _optimal_ point
 
@@ -47,7 +43,11 @@ Interface of settings activity contains an arrow button to close settings screen
 
 If chosen mode is getting data directly from markets, user also can choose how many top orders to take from each market and from which markets to take them.
 
-![<SCREENSHOTS>](https://raw.githubusercontent.com/EmilProkopov/My-first-application/master/UI.png)
+![<Image>](https://raw.githubusercontent.com/EmilProkopov/ProfitMoneyDiagram/master/screenshots/explain.png)
+
+Screenshots
+
+![<Image>](https://raw.githubusercontent.com/EmilProkopov/ProfitMoneyDiagram/master/screenshots/screens.png)
 
 # How it works
 
