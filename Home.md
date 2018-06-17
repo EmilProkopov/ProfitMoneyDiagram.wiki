@@ -11,7 +11,11 @@ The task is to create a mobile application that:
 
 The diagram should look like this:
 
-![<Image>](https://raw.githubusercontent.com/LabMazurokCom/Blockchain/master/Arbitrage/Pictures/OnLine_Profit_Amount.png)
+![<Image>](https://raw.githubusercontent.com/EmilProkopov/ProfitMoneyDiagram/master/screenshots/explain.png)
+
+Screenshots
+
+![<Image>](https://raw.githubusercontent.com/EmilProkopov/ProfitMoneyDiagram/master/screenshots/screens.png)
 
 ### About choosing _optimal_ point
 
