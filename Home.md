@@ -34,7 +34,9 @@ Interface of main activity contains:
 - text field that shows optimal amount (3)
 - diagram with profit-amount points (purple) and optimal point (red) (4)
 - list of deals that should be made to get optimal profit (5)
-- button with image of gear. When it is pressed, the settings activity is opened. (6)
+- button with image of gear. When it is pressed, the settings activity is opened (6)
+- an indicator that shows that data updating is in progress (7)
+- a button to pause or resume data updating (8)
 
 Interface of settings activity contains an arrow button to close settings screen and various settings:
 - update rate in seconds (entered by user)
