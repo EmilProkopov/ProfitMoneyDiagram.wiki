@@ -66,7 +66,7 @@ It contains four classes to work with UI:
 **SettingsFragment** - contains various settings. All changes made in this fragment are saved automatically.
 
 **DealListAdapter** - an adapter for the list of deals. It's constructor gets `DealListData` object, and then the adapter fills list with data from that object:
-```
+``` java
 public static class DealViewHolder extends RecyclerView.ViewHolder {
 
         public TextView dealTextView;
@@ -163,11 +163,25 @@ And then goes the main loop
             publishProgress(labResponse);
 
             //Wait before next data updating.
-            try {
-                TimeUnit.SECONDS.sleep(updateRateSeconds);
-            } catch (InterruptedException e) {
-                Log.d(LOGTAG, e.getMessage());
+            newDataReadyToPublish = false;
+
+            progress = 0;
+            publishProgress(labResponse); //drop the progress bar to zero.
+
+
+            for (int i = 1; i <= updateRateSeconds + 1; ++i) {
+
+                try {
+                    TimeUnit.SECONDS.sleep(1);
+                } catch (InterruptedException e) {
+                    Log.e(LOGTAG, e.getMessage());
+                }
+
+                progress = Math.round(100*i/updateRateSeconds);
+
+                publishProgress(labResponse);
             }
+            newDataReadyToPublish = true;
         }
 ```
 
