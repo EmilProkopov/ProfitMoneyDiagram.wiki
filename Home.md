@@ -102,7 +102,7 @@ Package contains single interface MarketApi with methods for making requests to 
 
 Example:
 
-```
+``` java
 @GET("/")
 Call <LabResponse> getLoggerResponse(@Query("pair") String pair);
 ```
@@ -124,7 +124,7 @@ Two private methods of this class are overrided:
 
 First, a Retrofit object is created
 
-```
+``` java
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl("https://logger-mongo.azurewebsites.net") //Base url part.
                 .addConverterFactory(GsonConverterFactory.create())
@@ -139,7 +139,7 @@ First, a Retrofit object is created
 
 And then goes the main loop
 
-```
+``` java
         while (!isCancelled()) {
             //Check if settings were changed.
             updateUpdateRateSeconds();
@@ -189,7 +189,7 @@ And then goes the main loop
 
 First the diagram is drawn using [MPAndroidChart library.](https://github.com/PhilJay/MPAndroidChart)
 
-```
+``` java
         LabResponse response = params[0];
         LineChart chart = (LineChart) activityReference.get().findViewById(R.id.diagram);
 
@@ -232,7 +232,7 @@ First the diagram is drawn using [MPAndroidChart library.](https://github.com/Ph
 
 Text fields are updated and list of deals is created again
 
-```
+``` java
         DealListData dldata = new DealListData(response.getOrders());
         RecyclerView list = activityReference.get().findViewById(R.id.iknowdaway);
         LinearLayoutManager llm = new LinearLayoutManager(activityReference.get());
@@ -248,7 +248,7 @@ First, order books from all markets are compiled into one and sorted (Bids sorte
 
 Body of the main loop:
 
-```
+``` java
             //Check if settings were changed.
             updateUpdateRateSeconds();
             updateCurrencyPair();
