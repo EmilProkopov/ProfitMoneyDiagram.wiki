@@ -72,7 +72,7 @@ public static class DealViewHolder extends RecyclerView.ViewHolder {
         public TextView dealTextView;
         public DealViewHolder(View itemView) {
             super(itemView);
-            dealTextView = (TextView) itemView;
+            dealTextView = itemView.findViewById(R.id.temp);
         }
 }
 
@@ -104,7 +104,7 @@ Example:
 
 ```
 @GET("/")
-CallLabResponse>> getLoggerResponse(@Query("pair") String pair);
+Call <LabResponse> getLoggerResponse(@Query("pair") String pair);
 ```
 (`LabResponce` is an object parsed from JSON obtained from Logger)
 
@@ -161,15 +161,6 @@ And then goes the main loop
 
             //Display data.
             publishProgress(labResponse);
-
-            //Stop executing if user has changed settings and data should be updated
-            // without using logger.
-
-            if (sp.getBoolean("extract_data_directly", false)) {
-                Log.d(LOGTAG, "CANCELLED");
-                cancel(true);
-                activityReference.get().startSoloAsyncTask();
-            }
 
             //Wait before next data updating.
             try {
@@ -353,13 +344,6 @@ Body of the main loop:
 
             //Display data.
             publishProgress(outputDataSet);
-
-            //Stop executing if user has changed settings and data should be updated using logger.
-            if (!sp.getBoolean("extract_data_directly", true)) {
-                Log.d(LOGTAG, "SOLO_CANCELLED");
-                cancel(true);
-                activityReference.get().startLoggerAsyncTask();
-            }
 
             //Wait before next data updating.
             try {
