@@ -426,6 +426,6 @@ In terminal change directory to the application's directory and execute the foll
 
 The apk file can be found in /app/build/outputs/apk/debug
 
-Or you can use the prepared apk file from this repository (app-debug.apk).
+Or you can use the prepared apk file from this repository (app-release.apk).
 
 Or you can install Android Studio, connect your phone to computer and press button "Run selected configuration".
